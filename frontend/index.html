@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Testbench — Mock Test Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #14213D;
+    --navy-soft: #2A3B5C;
+    --paper: #FAFAF8;
+    --paper-dim: #F1F0EB;
+    --gold: #FFB627;
+    --gold-deep: #E09400;
+    --teal: #0F9D8B;
+    --red: #E5484D;
+    --line: #E3E1D9;
+    --ink: #14213D;
+    --ink-soft: #5B6472;
+    --radius: 10px;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+  h1, h2, .display{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  a{ color: inherit; }
+
+  /* ---------- Top bar ---------- */
+  header{
+    background: var(--navy);
+    color: white;
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header .brand{
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  header .brand .dot{ width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  header .who{ font-size: 13px; color: #C9D0E0; display: flex; align-items: center; gap: 14px; }
+  header .who button{
+    background: transparent;
+    border: 1px solid #3E4E72;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  header .who button:hover{ border-color: var(--gold); }
+
+  main{
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 24px 100px;
+  }
+  main.wide{ max-width: 960px; }
+
+  h1{ font-size: 30px; margin: 0 0 6px; }
+  h2{ font-size: 19px; font-weight: 600; margin: 0 0 18px; }
+  p.lede{ color: var(--ink-soft); margin-top: 0; font-size: 15px; }
+
+  /* ---------- Buttons ---------- */
+  button{
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    cursor: pointer;
+    transition: transform 0.08s ease;
+  }
+  button:active{ transform: scale(0.98); }
+  .btn-primary{ background: var(--gold); color: var(--navy); }
+  .btn-primary:hover{ background: var(--gold-deep); }
+  .btn-secondary{ background: transparent; color: var(--navy); border: 1.5px solid var(--line); }
+  .btn-secondary:hover{ border-color: var(--navy); }
+  .btn-block{ width: 100%; }
+  button:disabled{ opacity: 0.5; cursor: not-allowed; }
+  .link-btn{
+    background: none; border: none; color: var(--navy); text-decoration: underline;
+    cursor: pointer; padding: 0; font-size: 13px; font-weight: 500;
+  }
+
+  /* ---------- Split auth screen ---------- */
+  .split{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: calc(100vh - 66px);
+  }
+  @media (max-width: 760px){ .split{ grid-template-columns: 1fr; } .split-visual{ display: none; } }
+  .split-visual{
+    background: var(--navy);
+    color: white;
+    padding: 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .split-visual .headline{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.25;
+    max-width: 380px;
+    position: relative;
+    z-index: 1;
+  }
+  .split-visual .headline .accent{ color: var(--gold); }
+  .grid-pattern{
+    position: absolute; inset: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    opacity: 0.10;
+  }
+  .grid-pattern div{ border: 1px solid white; }
+  .split-visual .stat-row{ display: flex; gap: 32px; position: relative; z-index: 1; }
+  .split-visual .stat .num{ font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--gold); }
+  .split-visual .stat .label{ font-size: 12px; color: #AEB9D1; margin-top: 2px; }
+
+  .split-form{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+  .form-inner{ width: 100%; max-width: 360px; }
+
+  label{
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  input[type=text], input[type=email], input[type=password]{
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: white;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    margin-bottom: 16px;
+  }
+  input:focus{ outline: none; border-color: var(--navy); }
+  .error{
+    color: var(--red);
+    font-size: 13px;
+    margin: -8px 0 14px;
+    background: #FBE9E9;
+    padding: 8px 12px;
+    border-radius: 6px;
+  }
+
+  /* ---------- Test list ---------- */
+  .test-card{
+    background: white;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--cat-color, var(--navy));
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .test-card .title{ font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+  .test-card .meta{ font-size: 13px; color: var(--ink-soft); display: flex; gap: 14px; flex-wrap: wrap; }
+  .test-card .meta span{ display: inline-flex; align-items: center; gap: 5px; }
+  .cat-pill{
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--cat-color, var(--navy));
+    color: white;
+    margin-bottom: 8px;
+  }
+  .empty-state{
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Quiz taking ---------- */
+  .quiz-header{
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    padding: 16px 0 18px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 5;
+  }
+  .quiz-header .test-title{ font-weight: 600; font-size: 16px; }
+  .quiz-header .progress-text{ font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+  .ring-timer{ position: relative; width: 58px; height: 58px; }
+  .ring-timer svg{ transform: rotate(-90deg); }
+  .ring-timer .track{ fill: none; stroke: var(--line); stroke-width: 5; }
+  .ring-timer .fill{ fill: none; stroke: var(--gold); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+  .ring-timer .fill.low{ stroke: var(--red); }
+  .ring-timer .time{
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .question{
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .question .qnum{
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    width: 24px; height: 24px;
+    background: var(--paper-dim);
+    color: var(--ink-soft);
+    font-size: 12px; font-weight: 700;
+    border-radius: 6px;
+    margin-right: 10px;
+  }
+  .question .qtext{ font-size: 16px; font-weight: 500; margin-bottom: 4px; display: inline; }
+  .question .marks{ font-size: 12px; color: var(--ink-soft); display: block; margin: 4px 0 14px 34px; }
+  .option{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    margin-bottom: 9px;
+    margin-left: 34px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .option:hover{ border-color: var(--navy-soft); }
+  .option .badge{
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--ink-soft);
+    flex-shrink: 0;
+  }
+  .option.selected{ border-color: var(--gold); background: #FFF8E8; }
+  .option.selected .badge{ background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .option.correct{ border-color: var(--teal); background: #E8F6F3; }
+  .option.correct .badge{ background: var(--teal); border-color: var(--teal); color: white; }
+  .option.incorrect{ border-color: var(--red); background: #FBEAEA; }
+  .option.incorrect .badge{ background: var(--red); border-color: var(--red); color: white; }
+
+  .footer-actions{
+    display: flex;
+    justify-content: space-between;
+    margin-top: 28px;
+    position: sticky;
+    bottom: 0;
+    background: linear-gradient(to top, var(--paper) 60%, transparent);
+    padding: 16px 0 4px;
+  }
+
+  /* ---------- Results ---------- */
+  .score-panel{
+    background: var(--navy);
+    color: white;
+    border-radius: 16px;
+    padding: 36px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 28px;
+  }
+  .gauge{ position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+  .gauge svg{ transform: rotate(-90deg); }
+  .gauge .track{ fill: none; stroke: #2A3B5C; stroke-width: 10; }
+  .gauge .fill{ fill: none; stroke: var(--gold); stroke-width: 10; stroke-linecap: round; }
+  .gauge .num{
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .gauge .num .score{ font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; }
+  .gauge .num .of{ font-size: 11px; color: #AEB9D1; }
+  .score-panel .summary-title{ font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .score-panel .summary-sub{ font-size: 14px; color: #C9D0E0; }
+
+  .answer-row{
+    background: white;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .answer-row.is-correct{ border-left-color: var(--teal); }
+  .answer-row.is-incorrect{ border-left-color: var(--red); }
+  .answer-row .qtext{ font-weight: 500; margin-bottom: 8px; font-size: 14.5px; }
+  .answer-row .a-line{ font-size: 13px; margin-bottom: 3px; }
+  .answer-row .a-line.wrong{ color: var(--red); }
+  .answer-row .a-line.right{ color: var(--teal); }
+
+  .config-bar{
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+  }
+  .config-bar input{
+    width: 240px; display: inline-block; margin: 0 0 0 6px;
+    padding: 4px 8px; font-size: 12px;
+  }
+  .hidden{ display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="dot"></span>Testbench</div>
+  <div class="who" id="whoBox"></div>
+</header>
+
+<main id="app">
+  <!-- content injected by JS -->
+</main>
+
+<div class="config-bar">
+  API base:
+  <input type="text" id="apiBaseInput" value="http://127.0.0.1:8000" />
+</div>
+
+<script>
+const CAT_COLORS = ['#14213D', '#0F9D8B', '#E09400', '#7C5CBF', '#2A6FA8'];
+function colorForCategory(name) {
+  let hash = 0;
+  for (let i = 0; i < (name || '').length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return CAT_COLORS[Math.abs(hash) % CAT_COLORS.length];
+}
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+const state = {
+  apiBase: document.getElementById('apiBaseInput').value,
+  access: null,
+  refresh: null,
+  username: null,
+  tests: [],
+  attempt: null,
+  answers: {},
+  timerInterval: null,
+  totalDurationSec: 0,
+};
+
+document.getElementById('apiBaseInput').addEventListener('change', (e) => {
+  state.apiBase = e.target.value.replace(/\/$/, '');
+});
+
+const app = document.getElementById('app');
+const whoBox = document.getElementById('whoBox');
+
+function api(path, opts = {}) {
+  const headers = opts.headers || {};
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  if (state.access) headers['Authorization'] = 'Bearer ' + state.access;
+  return fetch(state.apiBase + path, { ...opts, headers })
+    .then(async (res) => {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = data.detail || JSON.stringify(data);
+        throw new Error(msg);
+      }
+      return data;
+    });
+}
+
+function renderWho() {
+  if (state.username) {
+    whoBox.innerHTML = `<span>Signed in as <strong style="color:white;">${state.username}</strong></span><button onclick="logout()">Log out</button>`;
+  } else {
+    whoBox.innerHTML = '';
+  }
+}
+
+function logout() {
+  state.access = null;
+  state.refresh = null;
+  state.username = null;
+  state.attempt = null;
+  renderWho();
+  renderAuth();
+}
+
+// ---------------------------------------------------------------------
+// Auth screen — split layout
+// ---------------------------------------------------------------------
+function gridCells() {
+  return Array.from({ length: 48 }).map(() => '<div></div>').join('');
+}
+
+function renderAuth() {
+  document.querySelector('main').className = '';
+  app.innerHTML = `
+    <div class="split">
+      <div class="split-visual">
+        <div class="grid-pattern">${gridCells()}</div>
+        <div class="headline">Practice like it's <span class="accent">exam day</span>.<br/>Get scored the moment you finish.</div>
+        <div class="stat-row">
+          <div class="stat"><div class="num">0</div><div class="label">correct answers shown early</div></div>
+          <div class="stat"><div class="num">100%</div><div class="label">server-graded</div></div>
+        </div>
+      </div>
+      <div class="split-form">
+        <div class="form-inner">
+          <h1>Sign in</h1>
+          <p class="lede">Welcome back. Let's see where you stand.</p>
+          <label for="loginUser">Username</label>
+          <input type="text" id="loginUser" />
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" />
+          <div class="error hidden" id="loginError"></div>
+          <button class="btn-primary btn-block" onclick="doLogin()">Log in</button>
+          <div style="text-align:center; margin-top:16px;">
+            <button class="link-btn" onclick="renderRegister()">New here? Create an account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRegister() {
+  document.querySelector('main').className = '';
+  app.innerHTML = `
+    <div class="split">
+      <div class="split-visual">
+        <div class="grid-pattern">${gridCells()}</div>
+        <div class="headline">Your next <span class="accent">score</span> starts with one account.</div>
+        <div class="stat-row">
+          <div class="stat"><div class="num">10s</div><div class="label">to register</div></div>
+        </div>
+      </div>
+      <div class="split-form">
+        <div class="form-inner">
+          <h1>Create account</h1>
+          <p class="lede">Admin accounts are created separately, via Django admin.</p>
+          <label for="regUser">Username</label>
+          <input type="text" id="regUser" />
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" />
+          <label for="regPass">Password (min 8 characters)</label>
+          <input type="password" id="regPass" />
+          <div class="error hidden" id="regError"></div>
+          <button class="btn-primary btn-block" onclick="doRegister()">Register</button>
+          <div style="text-align:center; margin-top:16px;">
+            <button class="link-btn" onclick="renderAuth()">Back to login</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errBox = document.getElementById('loginError');
+  errBox.classList.add('hidden');
+  try {
+    const data = await api('/api/auth/login/', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+    state.access = data.access;
+    state.refresh = data.refresh;
+    state.username = username;
+    renderWho();
+    await loadTests();
+  } catch (e) {
+    errBox.textContent = 'Could not sign in — check your username and password.';
+    errBox.classList.remove('hidden');
+  }
+}
+
+async function doRegister() {
+  const username = document.getElementById('regUser').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPass').value;
+  const errBox = document.getElementById('regError');
+  errBox.classList.add('hidden');
+  try {
+    await api('/api/auth/register/', {
+      method: 'POST',
+      body: JSON.stringify({ username, email, password }),
+    });
+    renderAuth();
+    setTimeout(() => { document.getElementById('loginUser').value = username; }, 0);
+  } catch (e) {
+    errBox.textContent = e.message || 'Registration failed.';
+    errBox.classList.remove('hidden');
+  }
+}
+
+// ---------------------------------------------------------------------
+// Test list
+// ---------------------------------------------------------------------
+async function loadTests() {
+  document.querySelector('main').className = '';
+  app.innerHTML = `<h1>Available tests</h1><p class="lede">Loading…</p>`;
+  try {
+    const data = await api('/api/quizzes/tests/');
+    state.tests = data.results || data;
+    renderTestList();
+  } catch (e) {
+    app.innerHTML = `<h1>Available tests</h1><div class="error">${e.message}</div>`;
+  }
+}
+
+function renderTestList() {
+  if (state.tests.length === 0) {
+    app.innerHTML = `
+      <h1>Available tests</h1>
+      <div class="empty-state">
+        <p>No tests yet. Add one in the Django admin panel, then refresh.</p>
+        <button class="btn-secondary" onclick="loadTests()">Refresh</button>
+      </div>
+    `;
+    return;
+  }
+  const rows = state.tests.map(t => {
+    const color = colorForCategory(t.category);
+    return `
+    <div class="test-card" style="--cat-color:${color}">
+      <div>
+        <span class="cat-pill" style="--cat-color:${color}">${t.category}</span>
+        <div class="title">${t.title}</div>
+        <div class="meta">
+          <span>⏱ ${t.duration_minutes} min</span>
+          <span>✎ ${t.question_count} question${t.question_count === 1 ? '' : 's'}</span>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="startTest(${t.id})">Start</button>
+    </div>
+  `;
+  }).join('');
+  app.innerHTML = `<h1>Available tests</h1><p class="lede">Pick one up where you left off, or start fresh.</p>${rows}`;
+}
+
+// ---------------------------------------------------------------------
+// Taking a test
+// ---------------------------------------------------------------------
+async function startTest(testId) {
+  app.innerHTML = `<h1>Starting test…</h1>`;
+  try {
+    const data = await api(`/api/quizzes/tests/${testId}/start/`, { method: 'POST' });
+    const startedAt = new Date();
+    const endsAt = new Date(data.ends_at);
+    state.attempt = {
+      attemptId: data.attempt_id,
+      testTitle: data.title,
+      questions: data.questions,
+      endsAt,
+      totalMs: endsAt - startedAt,
+    };
+    state.answers = {};
+    document.querySelector('main').className = 'wide';
+    renderQuiz();
+    startTimer();
+  } catch (e) {
+    app.innerHTML = `<h1>Could not start test</h1><div class="error">${e.message}</div><button class="btn-secondary" onclick="loadTests()">Back to tests</button>`;
+  }
+}
+
+const RING_R = 24;
+const RING_CIRC = 2 * Math.PI * RING_R;
+
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    const ringFill = document.getElementById('ringFill');
+    const timeEl = document.getElementById('ringTime');
+    if (!ringFill || !state.attempt) { clearInterval(state.timerInterval); return; }
+    const msLeft = state.attempt.endsAt - new Date();
+    if (msLeft <= 0) {
+      clearInterval(state.timerInterval);
+      finishTest();
+      return;
+    }
+    const totalSec = Math.floor(msLeft / 1000);
+    const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const ss = String(totalSec % 60).padStart(2, '0');
+    timeEl.textContent = `${mm}:${ss}`;
+    const frac = Math.max(0, msLeft / state.attempt.totalMs);
+    ringFill.style.strokeDashoffset = RING_CIRC * (1 - frac);
+    ringFill.classList.toggle('low', totalSec < 60);
+  }, 1000);
+}
+
+function renderQuiz() {
+  const { testTitle, questions } = state.attempt;
+  const answeredCount = Object.keys(state.answers).length;
+
+  const qHtml = questions.map((q, index) => `
+    <div class="question">
+      <span class="qnum">${index + 1}</span><span class="qtext">${q.text}</span>
+      <span class="marks">${q.marks} mark${q.marks === 1 ? '' : 's'}</span>
+      ${q.options.map((o, oi) => `
+        <div class="option ${state.answers[q.id] === o.id ? 'selected' : ''}"
+             onclick="selectOption(${q.id}, ${o.id})">
+          <span class="badge">${LETTERS[oi]}</span>${o.text}
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  app.innerHTML = `
+    <div class="quiz-header">
+      <div>
+        <div class="test-title">${testTitle}</div>
+        <div class="progress-text">${answeredCount} of ${questions.length} answered</div>
+      </div>
+      <div class="ring-timer">
+        <svg width="58" height="58" viewBox="0 0 58 58">
+          <circle class="track" cx="29" cy="29" r="${RING_R}"></circle>
+          <circle id="ringFill" class="fill" cx="29" cy="29" r="${RING_R}"
+            stroke-dasharray="${RING_CIRC}" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="time" id="ringTime">--:--</div>
+      </div>
+    </div>
+    ${qHtml}
+    <div class="footer-actions">
+      <button class="btn-secondary" onclick="loadTests()">Save &amp; exit</button>
+      <button class="btn-primary" onclick="finishTest()">Submit test</button>
+    </div>
+  `;
+}
+
+async function selectOption(questionId, optionId) {
+  state.answers[questionId] = optionId;
+  renderQuiz();
+  try {
+    await api(`/api/quizzes/attempts/${state.attempt.attemptId}/submit-answer/`, {
+      method: 'POST',
+      body: JSON.stringify({ question_id: questionId, option_id: optionId }),
+    });
+  } catch (e) {
+    clearInterval(state.timerInterval);
+    finishTest();
+  }
+}
+
+async function finishTest() {
+  clearInterval(state.timerInterval);
+  app.innerHTML = `<h1>Scoring your test…</h1>`;
+  try {
+    await api(`/api/quizzes/attempts/${state.attempt.attemptId}/finish/`, { method: 'POST' });
+    const result = await api(`/api/quizzes/attempts/${state.attempt.attemptId}/result/`);
+    document.querySelector('main').className = '';
+    renderResult(result);
+  } catch (e) {
+    app.innerHTML = `<h1>Could not finish test</h1><div class="error">${e.message}</div><button class="btn-secondary" onclick="loadTests()">Back to tests</button>`;
+  }
+}
+
+function renderResult(result) {
+  const { attempt, total_marks, answers } = result;
+  const score = Number(attempt.score);
+  const total = Number(total_marks) || 1;
+  const frac = Math.max(0, Math.min(1, score / total));
+
+  const rows = answers.map(a => `
+    <div class="answer-row ${a.is_correct ? 'is-correct' : 'is-incorrect'}">
+      <div class="qtext">${a.question_text}</div>
+      <div class="a-line ${a.is_correct ? 'right' : 'wrong'}">Your answer: ${a.selected_option_text || '— not answered —'}</div>
+      ${!a.is_correct ? `<div class="a-line right">Correct answer: ${a.correct_option_text}</div>` : ''}
+    </div>
+  `).join('');
+
+  app.innerHTML = `
+    <div class="score-panel">
+      <div class="gauge">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle class="track" cx="60" cy="60" r="50"></circle>
+          <circle class="fill" cx="60" cy="60" r="50"
+            stroke-dasharray="${2 * Math.PI * 50}"
+            stroke-dashoffset="${2 * Math.PI * 50 * (1 - frac)}"></circle>
+        </svg>
+        <div class="num"><div class="score">${attempt.score}</div><div class="of">of ${total_marks}</div></div>
+      </div>
+      <div>
+        <div class="summary-title">Test complete</div>
+        <div class="summary-sub">Here's exactly how each question went — right below.</div>
+      </div>
+    </div>
+    <h2>Answer breakdown</h2>
+    ${rows}
+    <button class="btn-primary" onclick="loadTests()">Back to tests</button>
+  `;
+}
+
+// ---------------------------------------------------------------------
+renderAuth();
+</script>
+
+</body>
+</html>
