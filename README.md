@@ -4,6 +4,8 @@ A Django + Django REST Framework backend for a Cracku-style test-prep platform:
 students register, browse tests, take timed quizzes, and get server-side scored
 results. Admins manage everything through the Django admin panel.
 
+[![CI](https://github.com/shaikazaz/online-quiz-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/shaikazaz/online-quiz-platform/actions/workflows/ci.yml)
+
 ## Tech stack
 - Django 5 + Django REST Framework
 - JWT auth via `djangorestframework-simplejwt`
