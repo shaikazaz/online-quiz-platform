@@ -76,7 +76,9 @@ WSGI_APPLICATION = "quiz_platform.wsgi.application"
 # ---------------------------------------------------------------------------
 # Database (SQLite locally by default, Postgres in production via DATABASE_URL)
 # ---------------------------------------------------------------------------
-DATABASE_URL = config("DATABASE_URL", default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
+SQLITE_URL = f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+# USE_SQLITE=True runs the demo without a database server, even if DATABASE_URL is set.
+DATABASE_URL = SQLITE_URL if config("USE_SQLITE", default=False, cast=bool) else config("DATABASE_URL", default=SQLITE_URL)
 DATABASES = {"default": dj_database_url.parse(DATABASE_URL, conn_max_age=600)}
 
 # ---------------------------------------------------------------------------
