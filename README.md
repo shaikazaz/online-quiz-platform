@@ -21,8 +21,9 @@ Category ─┬─ Test ─┬─ Question ─── Option (is_correct hidden f
 ## 1. Local setup
 
 ```bash
-# 1. Unzip / open the project folder in VS Code, then:
-cd quiz_platform
+# 1. Get the code
+git clone https://github.com/shaikazaz/online-quiz-platform.git
+cd online-quiz-platform
 
 # 2. Create and activate a virtual environment
 python -m venv venv
@@ -113,7 +114,7 @@ curl http://127.0.0.1:8000/api/quizzes/attempts/1/result/ \
   -H "Authorization: Bearer <ACCESS_TOKEN>"
 ```
 
-## 4. Security design notes (for your portfolio write-up)
+## 4. Security design
 - **Correct answers are never sent to students.** `OptionPublicSerializer` /
   `QuestionPublicSerializer` (used on `start/`) omit `is_correct` entirely.
   Only `OptionAdminSerializer` (admin-only endpoints) includes it.
@@ -135,7 +136,7 @@ Covers: role permission checks, correct-answer scoring, negative marking,
 cross-user attempt isolation, and rejecting answers after submission.
 
 ## 6. Deployment (Render)
-1. Push this project to a GitHub repo.
+1. Fork this repository.
 2. On Render: **New → Web Service**, connect the repo.
    - Build command: `./build.sh`
    - Start command: `gunicorn quiz_platform.wsgi`
@@ -147,13 +148,3 @@ cross-user attempt isolation, and rejecting answers after submission.
 5. Deploy. Then run once (Render Shell): `python manage.py createsuperuser`.
 
 (Railway works the same way — set the same env vars and use `Procfile`.)
-
-## 7. Git
-```bash
-git init
-git add .
-git commit -m "Initial commit: Quiz platform REST API with JWT auth and server-side scoring"
-git branch -M main
-git remote add origin <your-repo-url>
-git push -u origin main
-```
