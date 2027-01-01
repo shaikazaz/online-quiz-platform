@@ -6,6 +6,32 @@ results. Admins manage everything through the Django admin panel.
 
 [![CI](https://github.com/shaikazaz/online-quiz-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/shaikazaz/online-quiz-platform/actions/workflows/ci.yml)
 
+### [Open the live demo](https://online-quiz-platform-z8bt.onrender.com/?demo)
+
+No login needed. Each visitor gets a separate temporary student account. The free server sleeps when nobody uses it, so the first visit can take about a minute.
+
+![Walkthrough: choose a test, answer against the timer, see the score](docs/demo.gif)
+
+## How to use it
+
+1. Open the demo and start a test.
+2. Choose answers while the timer runs. Each answer is saved on the server.
+3. Press **Submit test**. The server calculates the score, with negative marks for wrong answers.
+4. Read the answer breakdown.
+
+| Taking a test | Result |
+|---|---|
+| ![A question with four options and a timer](docs/screenshots/question.png) | ![Score and answer breakdown](docs/screenshots/result.png) |
+
+## Code tour
+
+| File | What to look at |
+|---|---|
+| [`quizzes/views.py`](quizzes/views.py) | Timer, scoring and result rules |
+| [`quizzes/serializers.py`](quizzes/serializers.py) | Correct answers are never sent during a test |
+| [`quizzes/demo.py`](quizzes/demo.py) | One-click demo with a separate user for each visitor |
+| [`quizzes/tests.py`](quizzes/tests.py) | Tests for timing, scoring and access rules |
+
 ## Tech stack
 - Django 5 + Django REST Framework
 - JWT auth via `djangorestframework-simplejwt`
