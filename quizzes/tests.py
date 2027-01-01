@@ -100,3 +100,18 @@ class QuizFlowTests(APITestCase):
             {"question_id": self.q1.id, "option_id": self.correct_opt.id},
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class DemoTests(APITestCase):
+    def test_each_visitor_gets_a_separate_user_and_sample_data(self):
+        first = self.client.post("/api/quizzes/demo/")
+        second = self.client.post("/api/quizzes/demo/")
+        self.assertEqual(first.status_code, 201)
+        self.assertNotEqual(first.data["username"], second.data["username"])
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer " + first.data["access"])
+        self.assertEqual(self.client.get("/api/quizzes/tests/").data["count"], 2)
+        user = get_user_model().objects.get(username=first.data["username"])
+        self.assertFalse(user.is_staff or user.has_usable_password())
+
+    def test_website_opens(self):
+        self.assertEqual(self.client.get("/").status_code, 200)

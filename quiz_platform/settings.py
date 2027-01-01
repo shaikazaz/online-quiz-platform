@@ -2,20 +2,25 @@
 Django settings for the Quiz/Mock Test Platform.
 Reads secrets/config from environment variables (see .env.example).
 """
+import os
 from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
 from decouple import Csv, config
+from django.core.management.utils import get_random_secret_key
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ---------------------------------------------------------------------------
 # Core / security
 # ---------------------------------------------------------------------------
-SECRET_KEY = config("SECRET_KEY", default="dev-insecure-secret-key-change-me")
+# Without a SECRET_KEY, a new random one is made at each start, which signs everyone out.
+SECRET_KEY = config("SECRET_KEY", default="") or get_random_secret_key()
 DEBUG = config("DEBUG", default=False, cast=bool)
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):  # Set by Render
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"])
 
 # ---------------------------------------------------------------------------
 # Applications

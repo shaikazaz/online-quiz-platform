@@ -383,6 +383,12 @@ const state = {
   totalDurationSec: 0,
 };
 
+// When Django serves this page, the API is at the same address.
+if (location.protocol !== 'file:') {
+  state.apiBase = location.origin;
+  document.querySelector('.config-bar').classList.add('hidden');
+}
+
 document.getElementById('apiBaseInput').addEventListener('change', (e) => {
   state.apiBase = e.target.value.replace(/\/$/, '');
 });
@@ -445,6 +451,8 @@ function renderAuth() {
         <div class="form-inner">
           <h1>Sign in</h1>
           <p class="lede">Welcome back. Let's see where you stand.</p>
+          <button class="btn-primary btn-block" onclick="startDemo()" id="demoBtn">Try the demo, no login needed</button>
+          <div class="error hidden" id="demoError"></div>
           <label for="loginUser">Username</label>
           <input type="text" id="loginUser" />
           <label for="loginPass">Password</label>
@@ -490,6 +498,26 @@ function renderRegister() {
       </div>
     </div>
   `;
+}
+
+// One click signs the visitor in as a new temporary user. "?demo" in the address does the same.
+async function startDemo() {
+  const button = document.getElementById('demoBtn');
+  const errBox = document.getElementById('demoError');
+  button.disabled = true;
+  button.textContent = 'Opening the demo…';
+  errBox.classList.add('hidden');
+  try {
+    const data = await api('/api/quizzes/demo/', { method: 'POST' });
+    state.access = data.access; state.refresh = data.refresh; state.username = data.username;
+    renderWho();
+    await loadTests();
+  } catch (e) {
+    button.disabled = false;
+    button.textContent = 'Try the demo, no login needed';
+    errBox.textContent = 'The demo could not start. Please try again in a minute.';
+    errBox.classList.remove('hidden');
+  }
 }
 
 async function doLogin() {
@@ -732,6 +760,7 @@ function renderResult(result) {
 
 // ---------------------------------------------------------------------
 renderAuth();
+if (new URLSearchParams(location.search).has('demo')) startDemo();
 </script>
 
 </body>
